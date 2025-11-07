@@ -11,7 +11,7 @@ LDFLAGS = -L/usr/X11R6/lib
 LDLIBS = -lGL -lglut -lGLU -lIL
 
 OBJECTS = point4d.o color.o light.o texture.o material.o boundingbox.o memoryobj.o\
-sgpath.o snlocator.o scenenode.o graphicobj.o Soldier.o\
+sgpath.o snlocator.o scenenode.o graphicobj.o Soldier.o World.o\
 cylinder.o mesh.o transform.o bezier.o modifier.o dof.o joint.o\
 uniaxialjoint.o biaxialjoint.o polyaxialjoint.o camera.o meshobject.o box.o\
 picknamelocator.o scene.o file.o mousecontrol.o\

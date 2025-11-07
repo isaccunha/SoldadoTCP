@@ -1,5 +1,12 @@
 #include <vart/point4d.h>
+#include <vart/transform.h>
+#include <vart/meshobject.h>
+#include <list>
 #include <cmath>
+
+using namespace std;
+
+const double PI = M_PI;
 
 class Soldier{
 public:
@@ -9,6 +16,11 @@ public:
         this->position = position;
         this->radians = 0;
         this->speed = 0.02;
+        VART::MeshObject::ReadFromOBJ("marine/marine.obj", &soldierModel);  
+        initialScale.MakeScale(1.9/2.51,1.9/2.5,1.9/2.51);
+        initialRotation.MakeXRotation(-PI/2);
+        playerRotation.MakeIdentity();
+        playerTranslation.MakeIdentity();
     }
     
     void MoveFoward(){
@@ -39,9 +51,21 @@ public:
         return radians;
     }
 
+    VART::Transform* getTransform(){
+        initialScale.AddChild(*soldierModel.front());
+        initialScale.AddChild(*soldierModel.back());
+        initialRotation.AddChild(initialScale);
+        playerRotation.AddChild(initialRotation);
+        playerTranslation.AddChild(playerRotation);
+        return &playerTranslation;
+    }
+
+    VART::Transform initialScale, initialRotation, playerRotation, playerTranslation;
+
 private:
     int id;
     VART::Point4D position;
     double radians;
     double speed;
+    list<VART::MeshObject*> soldierModel;
 };

@@ -4,13 +4,13 @@
 #include <vart/meshobject.h>
 #include <vart/contrib/viewerglutogl.h>
 #include <vart/contrib/mousecontrol.h>
-#include "Soldier.cpp"
+#include "World.cpp"
 
-#include <cmath>
+#include <cmath>    
 #include <iostream>
 
 using namespace std;
-const double PI = M_PI;
+
 
 const unsigned int MAX_KEYS = 10; // max number of keys to keep control
 enum Key { UP, DOWN, RIGHT, LEFT };
@@ -62,35 +62,34 @@ class KeyboardHandler : public VART::ViewerGlutOGL::KbHandler
 class MyIHClass : public VART::ViewerGlutOGL::IdleHandler
 {
     public:
-        MyIHClass() : playerRotation(NULL), playerTranslation(NULL), radians(0), speed(0.02) {
+        MyIHClass() : world(NULL), soldado1(NULL), radians(0), speed(0.02) {
         }
         virtual ~MyIHClass() {}
         virtual void OnIdle() {
             bool someKeyIsPressed = false;
             if (keyPressed[UP]) {
-                soldado->MoveFoward();
+                soldado1->MoveFoward();
                 someKeyIsPressed = true;
             }
             if (keyPressed[DOWN]) {
-                soldado->MoveBackward();
+                soldado1->MoveBackward();
                 someKeyIsPressed = true;
             }
             if (keyPressed[LEFT]) {
-                soldado->RotateLeft();
+                soldado1->RotateLeft();
                 someKeyIsPressed = true;
             }
             if (keyPressed[RIGHT]) {
-                soldado->RotateRight();
+                soldado1->RotateRight();
                 someKeyIsPressed = true;
             }
             if (someKeyIsPressed)
                 viewerPtr->PostRedisplay();
-            playerRotation->MakeYRotation(soldado->getRotation());
-            playerTranslation->MakeTranslation(soldado->getPosition());
+            soldado1 = world->getSoldier(0);
+            world->draw();
         }
-        VART::Transform* playerRotation;
-        VART::Transform* playerTranslation;
-        Soldier* soldado;
+        World* world;
+        Soldier* soldado1;
     protected:
     private:
         VART::Point4D playerPosition;
@@ -109,31 +108,15 @@ int main(int argc, char* argv[])
     VART::Camera camera(VART::Point4D(-5,3,5),VART::Point4D::ORIGIN(),VART::Point4D::Y());
 
     // Soldado
-    list<VART::MeshObject*> objects;
-    VART::MeshObject::ReadFromOBJ("marine/marine.obj", &objects);  
-    VART::Transform initialScale, initialRotation, playerRotation, playerTranslation;
+    World world;
 
-    Soldier soldado1(0);
-
-    // Grafo de cena    
-    initialScale.AddChild(*objects.front());
-    initialScale.AddChild(*objects.back());
-    initialRotation.AddChild(initialScale);
-    playerRotation.AddChild(initialRotation);
-    playerTranslation.AddChild(playerRotation);
-
-    initialScale.MakeScale(1.9/2.51,1.9/2.5,1.9/2.51);
-    initialRotation.MakeXRotation(-PI/2);
-    playerRotation.MakeIdentity();
-    playerTranslation.MakeIdentity();
-    
     // Chão
     VART::Box ground;
     ground.MakeBox(-3,3,-.2,0,-3,3);
 
     // Construindo cena
     scene.AddObject(&ground);
-    scene.AddObject(&playerTranslation);
+    scene.AddObject(world.getRaiz());
 
     // Add lights and cameras to the scene
     scene.AddLight(VART::Light::BRIGHT_AMBIENT());
@@ -145,9 +128,7 @@ int main(int argc, char* argv[])
     KeyboardHandler kbh; // create a keyboard handler
     viewer.SetKbHandler(&kbh); // attach the keyboard handler
     MyIHClass idh;
-    idh.playerRotation = &playerRotation;
-    idh.playerTranslation = &playerTranslation;
-    idh.soldado = &soldado1;
+    idh.world = &world;
     viewer.SetIdleHandler(&idh);
 
     // Run application

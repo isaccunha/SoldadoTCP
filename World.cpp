@@ -1,38 +1,46 @@
-#include "Soldado.cpp"
+#include "Soldier.cpp"
+#include <vart/transform.h>
 #include <vector>
 
+using namespace std;
+
 class World{
+public:
     World(){
         createSoldier(0);   
+        createSoldier(1);
+        raiz.MakeIdentity();
     }
 
-    Soldado createSoldier(int id){
-        Soldado soldado = new Soldado(id);
+    Soldier* createSoldier(int id){
+        Soldier soldado(id);
         soldados.push_back(soldado);
-        return soldado;
+        return &soldados.back();
     }
     
     void draw(){
-        VART::Transform raiz;
         for(auto& soldado: soldados){
-            VART::Transform initialScale, initialRotation, playerRotation, playerTranslation;
-            initialScale.AddChild(modelo);
-            initialRotation.AddChild(initialScale);
-            playerRotation.AddChild(initialRotation);
-            playerTranslation.AddChild(playerRotation);
-            raiz.AddChild(playerTranslation);
-            initialScale.MakeScale(1.9/2.51,1.9/2.5,1.9/2.51);
-            initialRotation.MakeXRotation(-PI/2);
-            playerRotation.MakeYRotation(soldado.getRotation());
-            playerTranslation.MakeTranslation(soldado.getPosition());
+            soldado.playerRotation.MakeYRotation(soldado.getRotation());
+            soldado.playerTranslation.MakeTranslation(soldado.getPosition());
         }
     }
 
+    VART::Transform* getRaiz(){
+        for(auto& soldado: soldados){
+            raiz.AddChild(*soldado.getTransform());
+        }
+        return &raiz;
+    }
 
-    vector<Soldado> getSoldados(){
+    Soldier* getSoldier(int id){
+        return &soldados[id];
+    }
+
+    vector<Soldier> getSoldiers(){
         return soldados;
     }
     
 private:
-    vector<Soldado> soldados;
-}
+    vector<Soldier> soldados;
+    VART::Transform raiz;
+};
